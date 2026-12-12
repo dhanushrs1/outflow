@@ -1,45 +1,67 @@
-# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
-
-# dependencies
-/node_modules
-/.pnp
-.pnp.*
-.yarn/*
-!.yarn/patches
-!.yarn/plugins
-!.yarn/releases
-!.yarn/versions
-
-# testing
-/coverage
-
-# next.js
-/.next/
-/out/
-
-# production
-/build
-
-# misc
+# Miscellaneous
+# Local launch configuration; only placeholders belong in source control.
+/config/*.json
+!/config/example.json
+.env
+.env.*
+!.env.example
+*.jks
+*.keystore
+/android/key.properties
+*.class
+*.log
+*.pyc
+*.swp
 .DS_Store
-*.pem
+.atom/
+.build/
+.buildlog/
+.history
+.svn/
+.swiftpm/
+migrate_working_dir/
 
-# debug
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-.pnpm-debug.log*
+# IntelliJ related
+*.iml
+*.ipr
+*.iws
+.idea/
 
-# env files (can opt-in for committing if needed)
-.env*
+# The .vscode folder contains launch configuration and tasks you configure in
+# VS Code which you may wish to be included in version control, so this line
+# is commented out by default.
+#.vscode/
 
-# local agent/instructions files
-AGENTS.md
-CLAUDE.md
+# Flutter/Dart/Pub related
+**/doc/api/
+**/ios/Flutter/.last_build_id
+.dart_tool/
+.flutter-plugins-dependencies
+.pub-cache/
+.pub/
+/build/
+/coverage/
 
-# vercel
-.vercel
+# Symbolication related
+app.*.symbols
 
-# typescript
-*.tsbuildinfo
-next-env.d.ts
+# Obfuscation related
+app.*.map.json
+
+# Android Studio will place build artifacts here
+/android/app/debug
+/android/app/profile
+/android/app/release
+
+# Widget Preview related
+.widget_preview/
+
+# Private release diagnostics and archived build artifacts
+/artifacts/
+
+# Nested generated builds and private local agent state
+/android/build/
+/.codex/
+/.agents/
+*.p12
+*.pfx

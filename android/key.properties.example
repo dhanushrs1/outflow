@@ -1,0 +1,4 @@
+storeFile=C:/Users/YOUR_USER/outflow-signing/outflow-release.jks
+storePassword=REPLACE_LOCALLY
+keyAlias=outflow
+keyPassword=REPLACE_LOCALLY

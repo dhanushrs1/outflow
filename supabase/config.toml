@@ -1,0 +1,6 @@
+# The handler verifies bearer identity using Auth.getUser, including when the
+# project uses asymmetric JWT signing keys. An API key alone grants no access.
+project_id = "outflow"
+
+[functions.delete-account]
+verify_jwt = false
