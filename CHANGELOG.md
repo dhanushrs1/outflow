@@ -1,4 +1,18 @@
+## 1.0.3+4
+
+- Simplified sign-in layout with accessible privacy information.
+- Preserve secure sessions on temporary refresh failures; remove forced Google sign-out before sign-in.
+- Distinguish safe Google/Supabase error categories without exposing raw server responses.
+- Live Google/Supabase exchange still requires device verification.
+
 # Changelog
+
+## 1.0.2+3 - Current UI build
+
+- Include current workspace UI and SVG asset updates.
+- Correct the quick-add amount limit reference to the shared expense limit.
+- Rebuild from cleared project outputs and tooling caches.
+- Keep release symbols in separate versioned directories.
 
 ## 1.0.1+2 - Google sign-in diagnostics
 

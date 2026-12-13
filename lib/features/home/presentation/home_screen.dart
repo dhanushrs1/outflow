@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/theme/tokens.dart';
+import '../../../core/utils/formatters.dart';
 import 'dashboard_providers.dart';
 import 'widgets/dashboard_header.dart';
 import 'widgets/dashboard_quick_actions.dart';
@@ -80,37 +81,81 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          SpendingOverviewCard(summary: data),
-                          const SizedBox(height: AppSpacing.md),
-                          PeriodSummaryCards(
-                            weekPaise: data.weekTotalPaise,
-                            monthPaise: data.monthTotalPaise,
+                          LayoutBuilder(
+                            builder: (context, constraints) {
+                              final scale = MediaQuery.textScalerOf(context)
+                                  .scale(1);
+                              final sideBySide =
+                                  constraints.maxWidth >= 320 && scale <= 1.25;
+                              if (!sideBySide) {
+                                return Column(
+                                  children: [
+                                    SpendingOverviewCard(summary: data),
+                                    const SizedBox(height: AppSpacing.md),
+                                    PeriodSummaryCards(
+                                      weekPaise: data.weekTotalPaise,
+                                      monthPaise: data.monthTotalPaise,
+                                    ),
+                                  ],
+                                );
+                              }
+                              return IntrinsicHeight(
+                                child: Row(
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.stretch,
+                                  children: [
+                                    Expanded(
+                                      flex: 3,
+                                      child: SpendingOverviewCard(
+                                        summary: data,
+                                      ),
+                                    ),
+                                    const SizedBox(width: AppSpacing.md),
+                                    Expanded(
+                                      flex: 2,
+                                      child: Column(
+                                        children: [
+                                          Expanded(
+                                            child: _CompactSummaryTile(
+                                              label: 'This week',
+                                              paise: data.weekTotalPaise,
+                                            ),
+                                          ),
+                                          const SizedBox(height: AppSpacing.sm),
+                                          Expanded(
+                                            child: _CompactSummaryTile(
+                                              label: 'This month',
+                                              paise: data.monthTotalPaise,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              );
+                            },
                           ),
-                          const SizedBox(height: AppSpacing.xl),
+                          if (data.today.count == 0) ...[
+                            const SizedBox(height: AppSpacing.md),
+                            DashboardQuickActions(today: data.today),
+                          ],
+                          const SizedBox(height: AppSpacing.lg),
                           WeeklySpendingChart(
                             days: data.week,
                             today: data.today.date,
                           ),
-                          const SizedBox(height: AppSpacing.xl),
-                          DashboardQuickActions(today: data.today),
-                          const SizedBox(height: AppSpacing.xl),
+                          const SizedBox(height: AppSpacing.lg),
                           if (!data.hasExpenses) ...[
                             const DashboardEmptyHistory(),
-                            const SizedBox(height: AppSpacing.xl),
-                          ],
-                          RecentTransactions(
-                            expenses: data.recent,
-                            today: data.today.date,
-                          ),
+                            const SizedBox(height: AppSpacing.lg),
+                          ] else
+                            RecentTransactions(
+                              expenses: data.recent,
+                              today: data.today.date,
+                            ),
                         ],
                       ),
-                    ),
-                  ),
-                  const SizedBox(height: AppSpacing.lg),
-                  Text(
-                    'Know where it goes.',
-                    style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
                   ),
                   const SizedBox(height: AppSpacing.lg),
@@ -119,6 +164,59 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _CompactSummaryTile extends StatelessWidget {
+  const _CompactSummaryTile({required this.label, required this.paise});
+  final String label;
+  final int paise;
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.md,
+        vertical: AppSpacing.sm + 4,
+      ),
+      decoration: BoxDecoration(
+        color: colors.surface,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: colors.outline),
+        boxShadow: [
+          BoxShadow(
+            color: colors.primary.withValues(alpha: 0.04),
+            blurRadius: AppSpacing.md,
+            offset: const Offset(0, AppSpacing.xs),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Text(
+            label,
+            style: theme.textTheme.labelSmall?.copyWith(
+              color: colors.onSurfaceVariant,
+            ),
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(
+              formatRupees(paise),
+              style: theme.textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

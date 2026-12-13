@@ -44,17 +44,22 @@ void main() {
       await tester.pumpAndSettle();
       final row = find.byType(ExpenseTransactionRow);
       await tester.ensureVisible(row);
+      await tester.pumpAndSettle();
       await tester.tap(row);
       await tester.pumpAndSettle();
       expect(find.text('Expense details'), findsOneWidget);
       await tester.ensureVisible(find.text('Edit expense'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Edit expense'));
       await tester.pumpAndSettle();
       final amount = find.byKey(const ValueKey('expense-amount'));
       expect(tester.widget<TextFormField>(amount).controller!.text, '250.00');
       await tester.enterText(amount, '500.25');
-      await tester.ensureVisible(find.text('Save changes'));
-      await tester.tap(find.text('Save changes'));
+      FocusManager.instance.primaryFocus?.unfocus();
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Save Changes'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Save Changes'));
       await tester.pumpAndSettle();
       final updated = (await repository.load()).expenses.single;
       expect(updated.id, original.id);
@@ -62,15 +67,13 @@ void main() {
       expect(updated.amountPaise, 50025);
       expect(find.text('Expense details'), findsOneWidget);
       await tester.ensureVisible(find.text('Delete'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Delete'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Delete expense'));
       await tester.pumpAndSettle();
       expect((await repository.load()).expenses, isEmpty);
-      expect(
-        find.text('No expenses recorded · Day unrecorded'),
-        findsOneWidget,
-      );
+      expect(find.text('Unrecorded today'), findsOneWidget);
       await tester.tap(find.byTooltip('History'));
       await tester.pumpAndSettle();
       expect(find.text('0 results'), findsOneWidget);

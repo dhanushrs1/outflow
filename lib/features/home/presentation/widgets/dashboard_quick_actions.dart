@@ -1,10 +1,7 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
-import '../../../../app/router/app_router.dart';
 import '../../../../core/theme/tokens.dart';
-import '../../../../core/widgets/foundation_components.dart';
 import '../../../expenses/domain/expense_ledger.dart';
 import '../dashboard_providers.dart';
 
@@ -68,51 +65,60 @@ class _DashboardQuickActionsState extends ConsumerState<DashboardQuickActions> {
   @override
   Widget build(BuildContext context) {
     final hasExpenses = widget.today.count > 0;
+    if (hasExpenses) return const SizedBox.shrink();
     final confirmed = widget.today.status == DailySpendingStatus.confirmedZero;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const SectionHeading(title: 'Quick actions'),
-        const SizedBox(height: AppSpacing.md),
-        Wrap(
-          spacing: AppSpacing.sm,
-          runSpacing: AppSpacing.sm,
-          children: [
-            PrimaryButton(
-              label: 'Add expense',
-              onPressed: () => context.go(AppRoutes.addExpense),
-            ),
-            SecondaryButton(
-              label: _saving
-                  ? 'Confirming…'
-                  : confirmed
-                  ? 'Zero spending confirmed'
-                  : 'Mark today as zero spending',
-              onPressed: _saving || hasExpenses || confirmed ? null : _confirm,
-            ),
-          ],
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    return Semantics(
+      liveRegion: true,
+      child: Material(
+        color: colors.surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: AppRadius.control,
+          side: BorderSide(color: colors.outline),
         ),
-        const SizedBox(height: AppSpacing.sm),
-        Semantics(
-          liveRegion: true,
-          child: AnimatedSwitcher(
-            duration: MediaQuery.disableAnimationsOf(context)
-                ? Duration.zero
-                : AppMotion.short,
-            child: Text(
-              hasExpenses
-                  ? 'Today already has expenses, so it cannot be marked as zero spending.'
-                  : confirmed
-                  ? 'A confirmed no-spend day. Your history is up to date.'
-                  : 'No records does not mean zero spending. Confirm only if you spent nothing.',
-              key: ValueKey(widget.today.status),
-              style: TextStyle(
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-              ),
+        child: InkWell(
+          borderRadius: AppRadius.control,
+          onTap: _saving || confirmed ? null : _confirm,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.md,
+              vertical: AppSpacing.sm + 2,
+            ),
+            child: Row(
+              children: [
+                Icon(
+                  confirmed
+                      ? Icons.check_circle_rounded
+                      : Icons.radio_button_unchecked_rounded,
+                  size: 20,
+                  color: confirmed ? colors.primary : colors.onSurfaceVariant,
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(
+                  child: Text(
+                    _saving
+                        ? 'Confirming…'
+                        : confirmed
+                        ? 'Zero spending confirmed for today'
+                        : 'No expenses yet — mark today as ₹0',
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: confirmed ? colors.primary : colors.onSurface,
+                      fontWeight: confirmed ? FontWeight.w600 : FontWeight.w500,
+                    ),
+                  ),
+                ),
+                if (!confirmed && !_saving)
+                  Icon(
+                    Icons.chevron_right_rounded,
+                    size: 20,
+                    color: colors.onSurfaceVariant,
+                  ),
+              ],
             ),
           ),
         ),
-      ],
+      ),
     );
   }
 }

@@ -185,7 +185,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         ref.watch(appVersionProvider).value ?? 'Version unavailable';
     return ScreenContainer(
       title: 'Profile',
-      description: 'Your account. Your preferences.',
       onRefresh: preview
           ? null
           : () async {

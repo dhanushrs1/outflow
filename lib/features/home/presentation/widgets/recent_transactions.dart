@@ -21,21 +21,24 @@ class RecentTransactions extends StatelessWidget {
     children: [
       Wrap(
         alignment: WrapAlignment.spaceBetween,
-        crossAxisAlignment: WrapCrossAlignment.center,
-        spacing: AppSpacing.md,
+        spacing: AppSpacing.sm,
+        runSpacing: AppSpacing.sm,
         children: [
           const SectionHeading(title: 'Recent transactions'),
           TextButton(
             onPressed: () => context.go(AppRoutes.history),
-            child: const Text('View all'),
+            child: Text(
+              'View all',
+              style: TextStyle(color: Theme.of(context).colorScheme.primary),
+            ),
           ),
         ],
       ),
-      const SizedBox(height: AppSpacing.sm),
+      const SizedBox(height: AppSpacing.xs),
       for (var i = 0; i < expenses.length; i++) ...[
         if (i > 0)
           Divider(
-            height: AppSpacing.lg,
+            height: AppSpacing.md,
             color: Theme.of(context).colorScheme.outline,
           ),
         ExpenseTransactionRow(

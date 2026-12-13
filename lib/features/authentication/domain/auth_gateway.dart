@@ -39,3 +39,8 @@ class AuthFailure implements Exception {
   @override
   String toString() => message;
 }
+
+/// A temporary refresh interruption; never a revoked or signed-out session.
+class SessionRefreshUnavailable implements Exception {
+  const SessionRefreshUnavailable();
+}

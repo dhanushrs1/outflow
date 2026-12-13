@@ -187,6 +187,16 @@ class _AddExpenseScreenState extends ConsumerState<AddExpenseScreen> {
     }
   }
 
+  void _addQuickAmount(int rupees) {
+    final current = parsePaise(_amount.text) ?? 0;
+    final next = current + rupees * 100;
+    if (next > maxExpensePaise) return;
+    setState(() {
+      _amount.text = amountInput(next);
+      _dirty = true;
+    });
+  }
+
   Future<void> _pickDate() async {
     final today = calendarDate(ref.read(appNowProvider));
     final date = await showDatePicker(
@@ -257,26 +267,23 @@ class _AddExpenseScreenState extends ConsumerState<AddExpenseScreen> {
         if (!didPop) _close();
       },
       child: ScreenContainer(
-        title: widget.expenseId == null ? 'Add expense' : 'Edit expense',
+        title: widget.expenseId == null ? 'Add Expense' : 'Edit Expense',
         description: ref.watch(appConfigProvider).preview
-            ? 'A small entry. A clearer picture.\nIn-memory demo · Changes reset on restart.'
-            : 'A small entry. A clearer picture.',
+            ? 'In-memory demo · Changes reset on restart.'
+            : null,
+        leading: IconButton(
+          tooltip: 'Close expense form',
+          onPressed: _saving ? null : _close,
+          icon: const Icon(Icons.arrow_back_rounded),
+        ),
         children: [
-          Align(
-            alignment: Alignment.centerRight,
-            child: IconButton(
-              tooltip: 'Close expense form',
-              onPressed: _saving ? null : _close,
-              icon: const Icon(Icons.close_rounded),
-            ),
-          ),
           Form(
             key: _form,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const SectionHeading(title: 'Amount'),
-                const SizedBox(height: AppSpacing.md),
+                const SizedBox(height: AppSpacing.sm),
                 TextFormField(
                   controller: _amount,
                   key: const ValueKey('expense-amount'),
@@ -309,9 +316,23 @@ class _AddExpenseScreenState extends ConsumerState<AddExpenseScreen> {
                   validator: validateAmount,
                   onChanged: (_) => setState(() => _dirty = true),
                 ),
-                const SizedBox(height: AppSpacing.xl),
+                const SizedBox(height: AppSpacing.sm),
+                Wrap(
+                  spacing: AppSpacing.sm,
+                  runSpacing: AppSpacing.xs,
+                  children: [
+                    for (final quick in [100, 250, 500])
+                      ActionChip(
+                        label: Text('+ ₹$quick'),
+                        onPressed: _saving
+                            ? null
+                            : () => _addQuickAmount(quick),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.lg),
                 const SectionHeading(title: 'Category'),
-                const SizedBox(height: AppSpacing.md),
+                const SizedBox(height: AppSpacing.sm),
                 IgnorePointer(
                   ignoring: _saving,
                   child: ExpenseCategoryPicker(
@@ -323,12 +344,15 @@ class _AddExpenseScreenState extends ConsumerState<AddExpenseScreen> {
                   ),
                 ),
                 if (_selectionErrors && _category == null)
-                  Text(
-                    'Choose a category.',
-                    style: TextStyle(color: theme.colorScheme.error),
+                  Padding(
+                    padding: const EdgeInsets.only(top: AppSpacing.xs),
+                    child: Text(
+                      'Choose a category.',
+                      style: TextStyle(color: theme.colorScheme.error),
+                    ),
                   ),
-                const SizedBox(height: AppSpacing.xl),
-                const SectionHeading(title: 'Payment method'),
+                const SizedBox(height: AppSpacing.lg),
+                const SectionHeading(title: 'Payment Method'),
                 const SizedBox(height: AppSpacing.sm),
                 IgnorePointer(
                   ignoring: _saving,
@@ -341,17 +365,50 @@ class _AddExpenseScreenState extends ConsumerState<AddExpenseScreen> {
                   ),
                 ),
                 if (_selectionErrors && _payment == null)
-                  Text(
-                    'Choose a payment method.',
-                    style: TextStyle(color: theme.colorScheme.error),
+                  Padding(
+                    padding: const EdgeInsets.only(top: AppSpacing.xs),
+                    child: Text(
+                      'Choose a payment method.',
+                      style: TextStyle(color: theme.colorScheme.error),
+                    ),
                   ),
-                const SizedBox(height: AppSpacing.xl),
-                const SectionHeading(title: 'Expense date'),
-                const SizedBox(height: AppSpacing.sm),
-                OutlinedButton.icon(
-                  onPressed: _saving ? null : _pickDate,
-                  icon: const Icon(Icons.calendar_month_outlined),
-                  label: Text(formatDate(_date)),
+                const SizedBox(height: AppSpacing.lg),
+                Material(
+                  color: theme.colorScheme.surface,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: AppRadius.control,
+                    side: BorderSide(color: theme.colorScheme.outline),
+                  ),
+                  child: InkWell(
+                    borderRadius: AppRadius.control,
+                    onTap: _saving ? null : _pickDate,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.md,
+                        vertical: AppSpacing.sm + 4,
+                      ),
+                      child: Row(
+                        children: [
+                          Icon(
+                            Icons.calendar_month_outlined,
+                            color: theme.colorScheme.onSurfaceVariant,
+                            size: 20,
+                          ),
+                          const SizedBox(width: AppSpacing.sm),
+                          Expanded(
+                            child: Text(
+                              formatDate(_date),
+                              style: theme.textTheme.bodyLarge,
+                            ),
+                          ),
+                          Icon(
+                            Icons.chevron_right_rounded,
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
                 ),
                 if (zeroConflict) ...[
                   const SizedBox(height: AppSpacing.sm),
@@ -360,7 +417,7 @@ class _AddExpenseScreenState extends ConsumerState<AddExpenseScreen> {
                     style: TextStyle(color: theme.colorScheme.onSurfaceVariant),
                   ),
                 ],
-                const SizedBox(height: AppSpacing.xl),
+                const SizedBox(height: AppSpacing.md),
                 TextFormField(
                   controller: _note,
                   key: const ValueKey('expense-note'),
@@ -399,8 +456,9 @@ class _AddExpenseScreenState extends ConsumerState<AddExpenseScreen> {
                     label: _saving
                         ? 'Saving…'
                         : widget.expenseId == null
-                        ? 'Save expense'
-                        : 'Save changes',
+                        ? 'Save Expense'
+                        : 'Save Changes',
+                    icon: _saving ? null : Icons.arrow_forward_rounded,
                     onPressed: _saving || !ledger.hasValue ? null : _save,
                   ),
                 ),

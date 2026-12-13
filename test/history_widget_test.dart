@@ -38,16 +38,21 @@ void main() {
         find.text('Annual overview · 13 Dec 2025 – 12 Dec 2026'),
         findsOneWidget,
       );
+      await tester.tap(find.byTooltip('Search transactions'));
+      await tester.pumpAndSettle();
       final search = find.widgetWithText(TextField, 'Search transactions');
       await tester.ensureVisible(search);
+      await tester.pumpAndSettle();
       await tester.enterText(search, 'groceries');
       await tester.pumpAndSettle();
       expect(find.text('1 results'), findsOneWidget);
-      await tester.ensureVisible(find.text('Clear filters'));
-      await tester.tap(find.text('Clear filters'));
+      await tester.ensureVisible(find.text('Clear'));
       await tester.pumpAndSettle();
-      final filters = find.text('Filters (0)');
+      await tester.tap(find.text('Clear'));
+      await tester.pumpAndSettle();
+      final filters = find.byTooltip('Filters (0)');
       await tester.ensureVisible(filters);
+      await tester.pumpAndSettle();
       await tester.tap(filters);
       await tester.pumpAndSettle();
       await tester.enterText(
@@ -56,7 +61,7 @@ void main() {
       );
       await tester.tap(find.text('Apply filters'));
       await tester.pumpAndSettle();
-      expect(find.text('Filters (1)'), findsOneWidget);
+      expect(find.byTooltip('Filters (1)'), findsOneWidget);
       expect(find.text('3 results'), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
@@ -82,6 +87,7 @@ void main() {
       final zeroCell = find.byTooltip(RegExp(r'^10 Dec 2026\.'));
       await tester.ensureVisible(zeroCell);
       await tester.pumpAndSettle();
+      await tester.pumpAndSettle();
       await tester.tap(zeroCell);
       await tester.pumpAndSettle();
       expect(find.text('Confirmed zero spending'), findsOneWidget);
@@ -96,7 +102,7 @@ void main() {
       await tester.tap(find.text('Add expense for this date'));
       await tester.pumpAndSettle();
       expect(find.text('10 Dec 2026'), findsOneWidget);
-      expect(find.text('Save expense'), findsOneWidget);
+      expect(find.text('Save Expense'), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
   );

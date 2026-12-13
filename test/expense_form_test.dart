@@ -36,12 +36,17 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byTooltip('Add expense'));
       await tester.pumpAndSettle();
-      final save = find.widgetWithText(FilledButton, 'Save expense');
+      final save = find.ancestor(
+        of: find.text('Save Expense'),
+        matching: find.byWidgetPredicate((widget) => widget is FilledButton),
+      );
       await tester.ensureVisible(save);
+      await tester.pumpAndSettle();
       await tester.tap(save);
       await tester.pumpAndSettle();
       expect(find.text('Choose a category.'), findsOneWidget);
       await tester.ensureVisible(find.byKey(const ValueKey('expense-amount')));
+      await tester.pumpAndSettle();
       await tester.enterText(
         find.byKey(const ValueKey('expense-amount')),
         '250.50',
@@ -52,17 +57,21 @@ void main() {
       await tester.tap(find.text('Keep editing'));
       await tester.pumpAndSettle();
       await tester.ensureVisible(find.text('Food & Dining'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Food & Dining'));
       await tester.pump();
       await tester.ensureVisible(find.widgetWithText(ChoiceChip, 'UPI'));
+      await tester.pumpAndSettle();
       await tester.tap(find.widgetWithText(ChoiceChip, 'UPI'));
       await tester.pump();
       await tester.ensureVisible(find.byKey(const ValueKey('expense-note')));
+      await tester.pumpAndSettle();
       await tester.enterText(
         find.byKey(const ValueKey('expense-note')),
         ' Lunch ',
       );
       await tester.ensureVisible(save);
+      await tester.pumpAndSettle();
       await tester.tap(save);
       await tester.pump();
       expect(repository.creates, 1);
@@ -106,7 +115,8 @@ void main() {
       await tester.tap(find.byTooltip('Add expense'));
       await tester.pumpAndSettle();
       expect(find.byType(AddExpenseScreen), findsOneWidget);
-      await tester.ensureVisible(find.text('Save expense'));
+      await tester.ensureVisible(find.text('Save Expense'));
+      await tester.pumpAndSettle();
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
     });

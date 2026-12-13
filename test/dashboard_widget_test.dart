@@ -3,6 +3,7 @@ import 'package:outflow/features/profile/data/preference_store.dart';
 import 'support/memory_preferences.dart';
 
 import 'package:outflow/core/config/app_config.dart';
+import 'package:outflow/core/widgets/foundation_components.dart';
 
 import 'dart:async';
 
@@ -39,6 +40,7 @@ Future<void> openDashboard(
 Future<void> reveal(WidgetTester tester, Finder finder) async {
   await tester.ensureVisible(finder);
   await tester.pumpAndSettle();
+  await tester.pumpAndSettle();
 }
 
 void main() {
@@ -49,27 +51,19 @@ void main() {
       expect(find.text('Alex'), findsOneWidget);
       expect(find.text('Demo dashboard · Sample data only'), findsOneWidget);
       expect(find.text('₹850.00'), findsOneWidget);
-      expect(find.text('4 expenses recorded today'), findsOneWidget);
-      expect(find.text('₹200.00 more than yesterday'), findsOneWidget);
-      final quickActions = find.byType(DashboardQuickActions);
-      await reveal(tester, quickActions);
-      final zero = find.widgetWithText(
-        OutlinedButton,
-        'Mark today as zero spending',
-      );
-      expect(tester.widget<OutlinedButton>(zero).onPressed, isNull);
-      expect(
-        find.text(
-          'Today already has expenses, so it cannot be marked as zero spending.',
-        ),
-        findsOneWidget,
+      expect(find.text('4 transactions'), findsOneWidget);
+      expect(find.byType(DashboardQuickActions), findsNothing);
+      await expectLater(
+        DemoExpenseRepository.seeded(fixedNow)
+            .markZeroSpendingDay(fixedNow, fixedNow),
+        throwsStateError,
       );
       await reveal(tester, find.text('Recent transactions'));
       expect(find.text('Food & Dining'), findsOneWidget);
       expect(find.text('Groceries'), findsOneWidget);
       await tester.tap(find.text('View all'));
       await tester.pumpAndSettle();
-      expect(find.textContaining('Your daily spending story'), findsOneWidget);
+      expect(find.text('History'), findsWidgets);
     },
   );
 
@@ -78,17 +72,14 @@ void main() {
     (tester) async {
       final repository = DemoExpenseRepository(ExpenseLedger());
       await openDashboard(tester, repository);
-      expect(
-        find.text('No expenses recorded · Day unrecorded'),
-        findsOneWidget,
-      );
+      expect(find.text('Unrecorded today'), findsOneWidget);
       await reveal(tester, find.byType(DashboardQuickActions));
-      await tester.tap(find.text('Mark today as zero spending'));
+      await tester.tap(find.text('No expenses yet — mark today as ₹0'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Cancel'));
       await tester.pumpAndSettle();
       expect((await repository.load()).zeroDays, isEmpty);
-      await tester.tap(find.text('Mark today as zero spending'));
+      await tester.tap(find.text('No expenses yet — mark today as ₹0'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Confirm zero spending'));
       await tester.pumpAndSettle();
@@ -97,13 +88,16 @@ void main() {
         DailySpendingStatus.confirmedZero,
       );
       expect(find.text('Today is marked as zero spending'), findsOneWidget);
-      expect(find.text('Today is confirmed as zero spending'), findsOneWidget);
+      expect(find.text('Confirmed ₹0 today'), findsOneWidget);
       expect(
         tester
-            .widget<OutlinedButton>(
-              find.widgetWithText(OutlinedButton, 'Zero spending confirmed'),
+            .widget<InkWell>(
+              find.descendant(
+                of: find.byType(DashboardQuickActions),
+                matching: find.byType(InkWell),
+              ),
             )
-            .onPressed,
+            .onTap,
         isNull,
       );
     },
@@ -114,12 +108,12 @@ void main() {
   ) async {
     await openDashboard(tester, DemoExpenseRepository(ExpenseLedger()));
     expect(find.text('₹0.00'), findsNWidgets(3));
-    expect(find.text('4 expenses recorded today'), findsNothing);
-    expect(find.text('Start with your first expense'), findsOneWidget);
-    await reveal(tester, find.text('Record your first expense'));
-    await tester.tap(find.text('Record your first expense'));
+    expect(find.text('4 transactions'), findsNothing);
+    expect(find.text('No expenses yet'), findsOneWidget);
+    await reveal(tester, find.text('Add Expense'));
+    await tester.tap(find.text('Add Expense'));
     await tester.pumpAndSettle();
-    expect(find.text('Add expense'), findsOneWidget);
+    expect(find.text('Add Expense'), findsOneWidget);
   });
 
   testWidgets('no expenses today can coexist with previous spending', (
@@ -133,8 +127,8 @@ void main() {
       zeroDays: seeded.zeroDays,
     );
     await openDashboard(tester, DemoExpenseRepository(ledger));
-    expect(find.text('No expenses recorded · Day unrecorded'), findsOneWidget);
-    expect(find.text('Start with your first expense'), findsNothing);
+    expect(find.text('Unrecorded today'), findsOneWidget);
+    expect(find.text('No expenses yet'), findsNothing);
     expect(find.textContaining('than yesterday'), findsNothing);
     expect(find.text('Groceries'), findsOneWidget);
   });
@@ -144,9 +138,9 @@ void main() {
       tester,
       DemoExpenseRepository(ExpenseLedger(zeroDays: [fixedNow])),
     );
-    expect(find.text('Today is confirmed as zero spending'), findsOneWidget);
-    expect(find.text('No expenses recorded · Day unrecorded'), findsNothing);
-    expect(find.text('Zero spending confirmed'), findsOneWidget);
+    expect(find.text('Confirmed ₹0 today'), findsOneWidget);
+    expect(find.text('Unrecorded today'), findsNothing);
+    expect(find.text('Zero spending confirmed for today'), findsOneWidget);
   });
 
   testWidgets(
@@ -157,21 +151,18 @@ void main() {
       final chart = find.byType(WeeklySpendingChart);
       await tester.tap(find.descendant(of: chart, matching: find.text('Tue')));
       await tester.pumpAndSettle();
-      expect(find.text('8 Dec 2026 · Unrecorded'), findsOneWidget);
+      expect(find.text('Tue · Unrecorded'), findsOneWidget);
       await tester.tap(find.descendant(of: chart, matching: find.text('Thu')));
       await tester.pumpAndSettle();
-      expect(
-        find.text('10 Dec 2026 · ₹0.00 · Confirmed zero spending'),
-        findsOneWidget,
-      );
+      expect(find.text('Thu · ₹0.00'), findsOneWidget);
       await tester.tap(find.descendant(of: chart, matching: find.text('Sun')));
       await tester.pumpAndSettle();
-      expect(find.text('13 Dec 2026 · Future date'), findsOneWidget);
+      expect(find.text('Sun · Future date'), findsOneWidget);
       await tester.tap(find.byTooltip('History'));
       await tester.pumpAndSettle();
       await tester.tap(find.byTooltip('Home'));
       await tester.pumpAndSettle();
-      expect(find.text('13 Dec 2026 · Future date'), findsOneWidget);
+      expect(find.text('Sun · Future date'), findsOneWidget);
     },
   );
 
@@ -200,20 +191,21 @@ void main() {
         ),
       );
       await tester.pump();
-      expect(find.text('Loading your dashboard…'), findsOneWidget);
+      expect(
+        tester.widget<LoadingState>(find.byType(LoadingState)).message,
+        'Loading your dashboard…',
+      );
       expect(find.text('TOTAL SPENT TODAY'), findsNothing);
       repository.pending.completeError(StateError('Simulated failure'));
       await tester.pumpAndSettle();
       expect(
-        find.text(
-          'Could not reach your expenses. Check your internet connection and try again.',
-        ),
+        find.text('Please check your internet connection and try again.'),
         findsOneWidget,
       );
       expect(find.text('₹850.00'), findsNothing);
-      await tester.tap(find.text('Try again'));
+      await tester.tap(find.text('Retry'));
       await tester.pumpAndSettle();
-      expect(find.text('Start with your first expense'), findsOneWidget);
+      expect(find.text('No expenses yet'), findsOneWidget);
       expect(repository.loads, 2);
     },
   );

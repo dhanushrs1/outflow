@@ -18,63 +18,139 @@ class PeriodSelector extends StatelessWidget {
   final DateTime today;
   final bool analytics;
   final void Function(SpendingPeriod period, CalendarRange? custom) onChanged;
-  @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      DropdownButtonFormField<SpendingPeriod>(
-        key: ValueKey(value),
-        initialValue: value,
-        isExpanded: true,
-        decoration: const InputDecoration(labelText: 'Period'),
-        items: [
-          for (final period in SpendingPeriod.values)
-            if (analytics ||
-                (period != SpendingPeriod.last3Months &&
-                    period != SpendingPeriod.last6Months))
-              DropdownMenuItem(value: period, child: Text(period.label)),
-        ],
-        onChanged: (period) async {
-          if (period == null) return;
-          if (period != SpendingPeriod.custom) {
-            onChanged(period, null);
-            return;
-          }
-          final picked = await showDateRangePicker(
-            context: context,
-            firstDate: DateTime(1900),
-            lastDate: today,
-            initialDateRange: DateTimeRange(start: range.start, end: range.end),
-          );
-          if (picked != null) {
-            onChanged(period, CalendarRange(picked.start, picked.end));
-          }
-        },
-      ),
-      const SizedBox(height: AppSpacing.sm),
-      if (value == SpendingPeriod.custom)
-        TextButton(
-          onPressed: () async {
-            final picked = await showDateRangePicker(
-              context: context,
-              firstDate: DateTime(1900),
-              lastDate: today,
-              initialDateRange: DateTimeRange(
-                start: range.start,
-                end: range.end,
+
+  Future<void> _pickPeriod(BuildContext context) async {
+    final periods = [
+      for (final period in SpendingPeriod.values)
+        if (analytics ||
+            (period != SpendingPeriod.last3Months &&
+                period != SpendingPeriod.last6Months))
+          period,
+    ];
+    final selected = await showModalBottomSheet<SpendingPeriod>(
+      context: context,
+      useSafeArea: true,
+      builder: (sheetContext) => Padding(
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.lg,
+                vertical: AppSpacing.sm,
               ),
-            );
-            if (picked != null) {
-              onChanged(value, CalendarRange(picked.start, picked.end));
-            }
-          },
-          child: const Text('Change custom range'),
+              child: Text(
+                'Select period',
+                style: Theme.of(sheetContext).textTheme.titleMedium,
+              ),
+            ),
+            for (final period in periods)
+              ListTile(
+                title: Text(period.label),
+                trailing: period == value
+                    ? Icon(
+                        Icons.check_rounded,
+                        color: Theme.of(sheetContext).colorScheme.primary,
+                      )
+                    : null,
+                onTap: () => Navigator.pop(sheetContext, period),
+              ),
+          ],
         ),
-      Text(
-        '${formatDate(range.start)} – ${formatDate(range.end)}',
-        style: Theme.of(context).textTheme.labelSmall
-            ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
       ),
-    ],
-  );
+    );
+    if (selected == null || !context.mounted) return;
+    if (selected != SpendingPeriod.custom) {
+      onChanged(selected, null);
+      return;
+    }
+    final picked = await showDateRangePicker(
+      context: context,
+      firstDate: DateTime(1900),
+      lastDate: today,
+      initialDateRange: DateTimeRange(start: range.start, end: range.end),
+    );
+    if (picked != null) {
+      onChanged(selected, CalendarRange(picked.start, picked.end));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Wrap(
+          spacing: AppSpacing.sm,
+          runSpacing: AppSpacing.xs,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            Material(
+              color: colors.primary,
+              borderRadius: BorderRadius.circular(20),
+              child: InkWell(
+                borderRadius: BorderRadius.circular(20),
+                onTap: () => _pickPeriod(context),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.md,
+                    vertical: AppSpacing.xs + 3,
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Flexible(
+                        child: Text(
+                          value.label,
+                          style: theme.textTheme.labelSmall?.copyWith(
+                            color: colors.onPrimary,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: AppSpacing.xs),
+                      Icon(
+                        Icons.keyboard_arrow_down_rounded,
+                        size: 16,
+                        color: colors.onPrimary,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            if (value == SpendingPeriod.custom)
+              TextButton(
+                onPressed: () async {
+                  final picked = await showDateRangePicker(
+                    context: context,
+                    firstDate: DateTime(1900),
+                    lastDate: today,
+                    initialDateRange: DateTimeRange(
+                      start: range.start,
+                      end: range.end,
+                    ),
+                  );
+                  if (picked != null) {
+                    onChanged(value, CalendarRange(picked.start, picked.end));
+                  }
+                },
+                child: const Text('Change range'),
+              ),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.xs),
+        Text(
+          '${formatDate(range.start)} – ${formatDate(range.end)}',
+          style: theme.textTheme.labelSmall?.copyWith(
+            color: colors.onSurfaceVariant,
+          ),
+        ),
+      ],
+    );
+  }
 }

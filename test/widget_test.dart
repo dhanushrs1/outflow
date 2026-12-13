@@ -45,18 +45,17 @@ void main() {
       await tester.pumpAndSettle();
       final expected = switch (destination) {
         'Home' => 'Know where it goes.',
-        'Add expense' => 'Add expense',
+        'Add expense' => 'Add Expense',
         _ => destination,
       };
       expect(find.text(expected), findsWidgets);
       expect(tester.takeException(), isNull);
     }
-    await tester.ensureVisible(
-      find.widgetWithText(PrimaryButton, 'Add expense'),
-    );
-    await tester.tap(find.widgetWithText(PrimaryButton, 'Add expense'));
+    await tester.ensureVisible(find.byTooltip('Add expense'));
     await tester.pumpAndSettle();
-    expect(find.text('Add expense'), findsOneWidget);
+    await tester.tap(find.byTooltip('Add expense'));
+    await tester.pumpAndSettle();
+    expect(find.text('Add Expense'), findsOneWidget);
   });
 
   testWidgets('tab scroll state survives switching destinations', (
@@ -163,7 +162,7 @@ void main() {
       ).read(appRouterProvider);
       router.go(AppRoutes.history);
       await tester.pumpAndSettle();
-      expect(find.textContaining('Your daily spending story'), findsOneWidget);
+      expect(find.text('History'), findsWidgets);
       router.go('/missing');
       await tester.pumpAndSettle();
       expect(find.text('Page unavailable'), findsOneWidget);
@@ -188,6 +187,12 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
+      expect(
+        tester.getSize(find.byType(OutflowNavigationBar)).height,
+        lessThan(
+          tester.view.physicalSize.height / tester.view.devicePixelRatio / 2,
+        ),
+      );
       expect(
         tester.getSemantics(find.bySemanticsLabel('Home')),
         matchesSemantics(
@@ -236,10 +241,14 @@ void main() {
       ),
     );
     expect(
-      tester.widget<FilledButton>(find.byType(FilledButton)).onPressed,
+      tester
+          .widget<FilledButton>(
+            find.widgetWithText(FilledButton, 'Unavailable'),
+          )
+          .onPressed,
       isNull,
     );
-    await tester.tap(find.text('Try again'));
+    await tester.tap(find.text('Retry'));
     expect(retries, 1);
     expect(find.text('No records'), findsOneWidget);
     expect(tester.takeException(), isNull);
@@ -248,7 +257,10 @@ void main() {
         home: Scaffold(body: const LoadingState(message: 'Loading expenses…')),
       ),
     );
-    expect(find.byType(CircularProgressIndicator), findsOneWidget);
-    expect(find.text('Loading expenses…'), findsOneWidget);
+    expect(find.byType(SkeletonDashboard), findsOneWidget);
+    expect(
+      tester.widget<LoadingState>(find.byType(LoadingState)).message,
+      'Loading expenses…',
+    );
   });
 }

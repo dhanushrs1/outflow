@@ -9,6 +9,8 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:outflow/app/app.dart';
+import 'package:outflow/core/theme/app_theme.dart';
+import 'package:outflow/features/authentication/presentation/sign_in_screen.dart';
 import 'package:outflow/app/bootstrap.dart';
 
 import 'package:outflow/core/config/app_config.dart';
@@ -37,6 +39,41 @@ class PendingLedger extends DemoExpenseRepository {
 }
 
 void main() {
+  for (final dark in [false, true]) {
+    testWidgets(
+      'sign-in supports narrow large text and privacy in ${dark ? "dark" : "light"} mode',
+      (tester) async {
+        tester.view.physicalSize = const Size(320, 700);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+        await tester.pumpWidget(
+          ProviderScope(
+            child: MaterialApp(
+              theme: dark ? AppTheme.dark : AppTheme.light,
+              builder: (context, child) => MediaQuery(
+                data: MediaQuery.of(context)
+                    .copyWith(textScaler: const TextScaler.linear(1.8)),
+                child: child!,
+              ),
+              home: const SignInScreen(),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(find.text('Continue with Google'), findsOneWidget);
+        final privacy = find.text('How your data is handled');
+        await tester.ensureVisible(privacy);
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull, reason: 'login layout');
+        await tester.tap(privacy);
+        await tester.pumpAndSettle();
+        expect(find.text('Data & Privacy'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      },
+    );
+  }
+
   testWidgets(
     'account chooser cancellation shows a visible notice and allows retry',
     (tester) async {
@@ -56,6 +93,7 @@ void main() {
       await tester.pumpAndSettle();
       final button = find.widgetWithText(FilledButton, 'Continue with Google');
       await tester.ensureVisible(button);
+      await tester.pumpAndSettle();
       await tester.pumpAndSettle();
       await tester.tap(button);
       await tester.pumpAndSettle();
@@ -139,6 +177,8 @@ void main() {
         tester.element(find.byType(MaterialApp)),
       );
       await tester.tap(find.byTooltip('History'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Search transactions'));
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField).first, 'Alice');
       expect(accountA.read(historyQueryProvider).search, 'Alice');
@@ -229,6 +269,9 @@ void main() {
     expect(await storage.hasAccessToken(), isFalse);
     await storage.persistSession('test-session-payload');
     expect(await storage.accessToken(), 'test-session-payload');
+    final reopenedStorage = SecureSessionStorage('test-outflow-session');
+    await reopenedStorage.initialize();
+    expect(await reopenedStorage.accessToken(), 'test-session-payload');
     expect(await storage.hasAccessToken(), isTrue);
     await storage.removePersistedSession();
     expect(await storage.accessToken(), isNull);

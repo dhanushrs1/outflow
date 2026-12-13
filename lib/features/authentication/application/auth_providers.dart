@@ -59,6 +59,7 @@ class AuthSessionController extends Notifier<AuthView> {
         );
       },
       onError: (Object error, StackTrace stack) {
+        if (error is SessionRefreshUnavailable) return;
         if (alive && !_operating) {
           _generation++;
           state = const AuthView(

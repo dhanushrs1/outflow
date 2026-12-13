@@ -83,3 +83,30 @@ No authorized Android device was connected, so installation and successful nativ
 Google token exchange were not tested. The patch fixes silent failure reporting;
 it cannot repair Google Cloud client registration from inside Flutter. Confirm the
 package/fingerprint/Web-client registration before claiming login is fixed.
+
+## Session and error handling update
+
+The old message blamed Google provider client IDs for every Supabase Auth error.
+It did not establish the cause. The sign-in screen now distinguishes audience,
+nonce, disabled provider/signup, server/profile-trigger failures, and network
+failures without displaying raw responses or tokens. Unknown failures include
+only a sanitized HTTP status. Check Supabase Authentication logs at the attempt
+time for the definitive backend reason; never share access or refresh tokens.
+
+Session restoration no longer explicitly deletes saved credentials on refresh
+failure. Retryable network failures retain the current identity and refresh token
+while the SDK retries. Cloud access still requires Supabase authorization/RLS.
+Terminal SDK sign-out events dispose the account state. Explicit sign-out still
+removes secure credentials and clears Google account selection.
+
+Supabase sessions normally persist using secure refresh tokens; short-lived access
+JWTs refresh automatically. Do not extend JWT expiration to months. In Supabase
+Auth session settings, check whether inactivity/time-box limits or single-session
+policies have been enabled. Session revocation, account deletion, clearing app
+data, uninstalling, or provider/security policy changes can require sign-in again.
+An APK update with the same package and signing key should preserve app data.
+Reference: https://supabase.com/docs/guides/auth/sessions
+
+The latest screenshot proves Google selection reaches the Supabase exchange,
+but does not identify the exact backend rejection. Live sign-in must be retested;
+no Google/Supabase dashboard configuration has been changed automatically.

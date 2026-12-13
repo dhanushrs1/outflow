@@ -79,6 +79,25 @@ void main() {
     expect(authRedirect(restored, '/history'), isNull);
   });
 
+  test(
+    'temporary refresh interruption retains identity; sign-out still clears it',
+    () async {
+      gateway.restoration.complete(alice);
+      await flush();
+      gateway.events.addError(
+        const SessionRefreshUnavailable(),
+        StackTrace.current,
+      );
+      await flush();
+      expect(container.read(authSessionProvider).user?.id, 'alice');
+      expect(gateway.signInCalls, 0);
+      expect(gateway.signOutCalls, 0);
+      gateway.events.add(null);
+      expect(container.read(authSessionProvider).user, isNull);
+      expect(container.read(authSessionProvider).phase, SessionPhase.signedOut);
+    },
+  );
+
   test('new auth events supersede a stale restoration response', () async {
     gateway.events.add(bob);
     gateway.restoration.complete(alice);

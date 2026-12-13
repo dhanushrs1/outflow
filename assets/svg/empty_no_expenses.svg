@@ -1,0 +1,17 @@
+<svg width="140" height="140" viewBox="0 0 140 140" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="orbGrad" x1="25" y1="25" x2="115" y2="115" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FAD4C7" stop-opacity="0.65"/>
+      <stop offset="100%" stop-color="#D8D2F5" stop-opacity="0.45"/>
+    </linearGradient>
+    <linearGradient id="leafGrad" x1="42" y1="92" x2="98" y2="42" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#4A428A"/>
+      <stop offset="100%" stop-color="#9A8CE0"/>
+    </linearGradient>
+  </defs>
+  <circle cx="70" cy="70" r="46" fill="url(#orbGrad)"/>
+  <path d="M44 92C44 62 66 42 98 42C98 72 78 92 44 92Z" fill="url(#leafGrad)"/>
+  <path d="M44 92C60 76 74 62 94 46" stroke="#FAF8FB" stroke-width="2.5" stroke-linecap="round" stroke-opacity="0.7"/>
+  <path d="M104 30L106 35L111 37L106 39L104 44L102 39L97 37L102 35L104 30Z" fill="#E86A4A"/>
+  <circle cx="34" cy="48" r="3" fill="#E86A4A" fill-opacity="0.65"/>
+</svg>

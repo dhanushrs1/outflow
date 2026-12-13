@@ -1,21 +1,23 @@
 import 'package:material_ui/material_ui.dart';
 
 abstract final class AppColors {
-  static const lightPrimary = Color(0xFF4F46E5);
-  static const lightAccent = Color(0xFFB86524);
-  static const lightBackground = Color(0xFFF5F5FB);
+  static const lightPrimary = Color(0xFFE86A4A);
+  static const lightAccent = Color(0xFF5B50A6);
+  static const lightBackground = Color(0xFFFAF8FB);
   static const lightSurface = Color(0xFFFFFFFF);
-  static const lightText = Color(0xFF202035);
-  static const lightSecondary = Color(0xFF66677D);
-  static const lightBorder = Color(0xFFE2E2F0);
+  static const lightSurfaceMuted = Color(0xFFF3EFF6);
+  static const lightText = Color(0xFF1E1B2E);
+  static const lightSecondary = Color(0xFF6E6A80);
+  static const lightBorder = Color(0xFFEAE6F0);
   static const lightError = Color(0xFFDC2626);
-  static const darkPrimary = Color(0xFFB8AEFF);
-  static const darkAccent = Color(0xFFF2B878);
-  static const darkBackground = Color(0xFF10101B);
-  static const darkSurface = Color(0xFF1B1B2B);
+  static const darkPrimary = Color(0xFFF28D6B);
+  static const darkAccent = Color(0xFFA79BFF);
+  static const darkBackground = Color(0xFF0E101D);
+  static const darkSurface = Color(0xFF1A1D2E);
+  static const darkSurfaceMuted = Color(0xFF23273D);
   static const darkText = Color(0xFFF5F3FF);
-  static const darkSecondary = Color(0xFFAEACC3);
-  static const darkBorder = Color(0xFF33334A);
+  static const darkSecondary = Color(0xFFA6A3BA);
+  static const darkBorder = Color(0xFF2C3048);
   static const darkError = Color(0xFFF87171);
 }
 
@@ -41,12 +43,13 @@ abstract final class AppMotion {
 }
 
 abstract final class DashboardTokens {
-  static const chartHeight = 112.0;
+  static const chartHeight = 116.0;
   static const barWidth = 24.0;
-  static const summaryMinWidth = 160.0;
-  static const hero = Color(0xFF27234D);
+  static const summaryMinWidth = 148.0;
+  static const hero = Color(0xFF2C2754);
+  static const heroSecondary = Color(0xFF4F468E);
   static const onHero = AppColors.darkText;
-  static const heroMuted = Color(0xFFD1CBEE);
+  static const heroMuted = Color(0xFFD5CFF0);
 }
 
 abstract final class AppTypography {
@@ -109,8 +112,8 @@ abstract final class CategoryTokens {
 }
 
 abstract final class HeatmapTokens {
-  static const pitch = 48.0;
-  static const cell = 32.0;
+  static const pitch = 44.0;
+  static const cell = 28.0;
   static const light = [
     Color(0xFFEDE9FE),
     Color(0xFFC4B5FD),
@@ -118,10 +121,10 @@ abstract final class HeatmapTokens {
     Color(0xFF5B21B6),
   ];
   static const dark = [
-    Color(0xFF2D244B),
-    Color(0xFF4C357C),
-    Color(0xFF8055C8),
-    Color(0xFFB8AEFF),
+    Color(0xFF2C263B),
+    Color(0xFF6B484E),
+    Color(0xFFB36B5E),
+    Color(0xFFF28D6B),
   ];
 }
 

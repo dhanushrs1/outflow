@@ -21,14 +21,10 @@ class WeeklySpendingChart extends StatefulWidget {
 
 class _WeeklySpendingChartState extends State<WeeklySpendingChart> {
   late DateTime _selected;
-  bool _entered = false;
   @override
   void initState() {
     super.initState();
     _selected = widget.today;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) setState(() => _entered = true);
-    });
   }
 
   @override
@@ -49,128 +45,125 @@ class _WeeklySpendingChartState extends State<WeeklySpendingChart> {
     final duration = MediaQuery.disableAnimationsOf(context)
         ? Duration.zero
         : AppMotion.short;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const SectionHeading(title: 'Weekly spending'),
-        const SizedBox(height: AppSpacing.xs),
-        Text(
-          'Mon – Sun · Tap a day to inspect',
-          style: theme.textTheme.bodyMedium?.copyWith(
-            color: colors.onSurfaceVariant,
+
+    return AppCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            spacing: AppSpacing.sm,
+            runSpacing: AppSpacing.sm,
+            children: [
+              const SectionHeading(title: 'This week'),
+              Semantics(
+                liveRegion: true,
+                child: AnimatedSwitcher(
+                  duration: duration,
+                  child: Container(
+                    key: ValueKey('$_selected-${selected.status}'),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.sm + 2,
+                      vertical: AppSpacing.xs,
+                    ),
+                    decoration: BoxDecoration(
+                      color: colors.primaryContainer,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Text(
+                      selected.isComparable
+                          ? '${weekdayLabels[selected.date.weekday - 1]} · ${formatRupees(selected.totalPaise)}'
+                          : '${weekdayLabels[selected.date.weekday - 1]} · ${selected.statusLabel}',
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: colors.onPrimaryContainer,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
-        ),
-        const SizedBox(height: AppSpacing.lg),
-        LayoutBuilder(
-          builder: (context, constraints) {
-            // Wrap on narrow or enlarged-text layouts to retain 48px day targets.
-            final minWidth = math.max(
-              AppSpacing.controlHeight,
-              MediaQuery.textScalerOf(context).scale(28) + AppSpacing.md,
-            );
-            final available = (constraints.maxWidth / minWidth).floor().clamp(
-              1,
-              7,
-            );
-            final columns = available == 7 ? 7 : math.min(available, 4);
-            final width = constraints.maxWidth / columns;
-            return Wrap(
-              runSpacing: AppSpacing.md,
-              children: widget.days.map((day) {
-                final active = day.date == _selected;
-                final isToday = day.date == widget.today;
-                final recorded = day.status == DailySpendingStatus.recorded;
-                final amount = day.isComparable
-                    ? formatRupees(day.totalPaise)
-                    : 'No confirmed amount';
-                final label =
-                    '${weekdayLabels[day.date.weekday - 1]}, ${formatDate(day.date)}${isToday ? ', today' : ''}. ${day.statusLabel}. $amount';
-                return SizedBox(
-                  width: width,
-                  child: Semantics(
-                    label: label,
-                    selected: active,
-                    button: true,
-                    onTap: () => setState(() => _selected = day.date),
-                    child: ExcludeSemantics(
-                      child: Material(
-                        color: Colors.transparent,
-                        borderRadius: AppRadius.control,
+          const SizedBox(height: AppSpacing.md),
+          SizedBox(
+            height: 92,
+            width: double.infinity,
+            child: CustomPaint(
+              painter: _WeeklyCurvePainter(
+                days: widget.days,
+                selected: _selected,
+                maxPaise: maxPaise,
+                lineColor: colors.primary,
+                surfaceColor: colors.surface,
+                mutedColor: colors.outline,
+              ),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final minWidth = math.max(
+                40.0,
+                MediaQuery.textScalerOf(context).scale(26) + AppSpacing.sm,
+              );
+              final available = (constraints.maxWidth / minWidth).floor().clamp(
+                1,
+                7,
+              );
+              final columns = available == 7 ? 7 : math.min(available, 4);
+              final width = constraints.maxWidth / columns;
+              return Wrap(
+                runSpacing: AppSpacing.xs,
+                children: widget.days.map((day) {
+                  final active = day.date == _selected;
+                  final isToday = day.date == widget.today;
+                  final amount = day.isComparable
+                      ? formatRupees(day.totalPaise)
+                      : 'No confirmed amount';
+                  final label =
+                      '${weekdayLabels[day.date.weekday - 1]}, ${formatDate(day.date)}${isToday ? ', today' : ''}. ${day.statusLabel}. $amount';
+                  return SizedBox(
+                    width: width,
+                    child: Semantics(
+                      label: label,
+                      selected: active,
+                      button: true,
+                      onTap: () => setState(() => _selected = day.date),
+                      child: ExcludeSemantics(
                         child: InkWell(
                           borderRadius: AppRadius.control,
                           onTap: () => setState(() => _selected = day.date),
                           child: AnimatedContainer(
                             duration: duration,
                             padding: const EdgeInsets.symmetric(
-                              vertical: AppSpacing.sm,
+                              vertical: AppSpacing.xs + 2,
                             ),
                             decoration: BoxDecoration(
-                              borderRadius: AppRadius.control,
+                              borderRadius: BorderRadius.circular(12),
                               color: active
-                                  ? colors.primary.withValues(alpha: 0.08)
+                                  ? colors.primaryContainer
                                   : Colors.transparent,
-                              border: Border.all(
-                                color: active
-                                    ? colors.primary
-                                    : Colors.transparent,
-                              ),
                             ),
                             child: Column(
                               children: [
-                                SizedBox(
-                                  height: DashboardTokens.chartHeight,
-                                  child: Align(
-                                    alignment: Alignment.bottomCenter,
-                                    child: recorded
-                                        ? AnimatedContainer(
-                                            duration: duration,
-                                            curve: Curves.easeOutCubic,
-                                            width: DashboardTokens.barWidth,
-                                            height: _entered
-                                                ? math.max(
-                                                    AppSpacing.sm,
-                                                    day.totalPaise /
-                                                        maxPaise *
-                                                        DashboardTokens
-                                                            .chartHeight,
-                                                  )
-                                                : 0,
-                                            decoration: BoxDecoration(
-                                              color: isToday
-                                                  ? colors.primary
-                                                  : colors.primary.withValues(
-                                                      alpha: 0.6,
-                                                    ),
-                                              borderRadius: AppRadius.control,
-                                            ),
-                                          )
-                                        : Padding(
-                                            padding: const EdgeInsets.only(
-                                              bottom: AppSpacing.sm,
-                                            ),
-                                            child: Icon(
-                                              statusIcon(day.status),
-                                              size: AppSpacing.md,
-                                              color: colors.onSurfaceVariant,
-                                            ),
-                                          ),
-                                  ),
+                                Icon(
+                                  statusIcon(day.status),
+                                  size: 14,
+                                  color:
+                                      day.status == DailySpendingStatus.recorded
+                                      ? colors.primary
+                                      : colors.onSurfaceVariant,
                                 ),
-                                const SizedBox(height: AppSpacing.sm),
+                                const SizedBox(height: 2),
                                 Text(
                                   weekdayLabels[day.date.weekday - 1],
                                   style: theme.textTheme.labelSmall?.copyWith(
-                                    color: isToday
+                                    color: active || isToday
                                         ? colors.primary
                                         : colors.onSurfaceVariant,
-                                    fontWeight: isToday
+                                    fontWeight: active || isToday
                                         ? FontWeight.w800
                                         : FontWeight.w600,
                                   ),
-                                ),
-                                Text(
-                                  isToday ? 'Today' : '${day.date.day}',
-                                  style: theme.textTheme.labelSmall,
                                 ),
                               ],
                             ),
@@ -178,61 +171,130 @@ class _WeeklySpendingChartState extends State<WeeklySpendingChart> {
                         ),
                       ),
                     ),
-                  ),
-                );
-              }).toList(),
-            );
-          },
-        ),
-        const SizedBox(height: AppSpacing.md),
-        Semantics(
-          liveRegion: true,
-          child: AnimatedSwitcher(
-            duration: duration,
-            child: Align(
-              key: ValueKey('$_selected-${selected.status}'),
-              alignment: Alignment.centerLeft,
-              child: Text(
-                '${formatDate(selected.date)} · ${selected.isComparable ? formatRupees(selected.totalPaise) : selected.statusLabel}${selected.isComparable ? ' · ${selected.statusLabel}' : ''}',
-                style: theme.textTheme.bodyMedium,
-              ),
-            ),
+                  );
+                }).toList(),
+              );
+            },
           ),
-        ),
-        const SizedBox(height: AppSpacing.md),
-        Wrap(
-          spacing: AppSpacing.md,
-          runSpacing: AppSpacing.sm,
-          children: [
-            for (final status in DailySpendingStatus.values)
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    statusIcon(status),
-                    size: AppSpacing.md,
-                    color: colors.onSurfaceVariant,
-                  ),
-                  const SizedBox(width: AppSpacing.xs),
-                  Flexible(
-                    child: Text(switch (status) {
-                      DailySpendingStatus.recorded => 'Recorded',
-                      DailySpendingStatus.confirmedZero => 'Confirmed zero',
-                      DailySpendingStatus.unrecorded => 'Unrecorded',
-                      DailySpendingStatus.future => 'Future',
-                    }, style: theme.textTheme.labelSmall),
-                  ),
-                ],
-              ),
-          ],
-        ),
-      ],
+        ],
+      ),
     );
   }
 }
 
+class _WeeklyCurvePainter extends CustomPainter {
+  _WeeklyCurvePainter({
+    required this.days,
+    required this.selected,
+    required this.maxPaise,
+    required this.lineColor,
+    required this.surfaceColor,
+    required this.mutedColor,
+  });
+  final List<DailySpending> days;
+  final DateTime selected;
+  final int maxPaise;
+  final Color lineColor;
+  final Color surfaceColor;
+  final Color mutedColor;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (days.isEmpty) return;
+    const topPad = 14.0;
+    const bottomPad = 12.0;
+    final usableHeight = math.max(1.0, size.height - topPad - bottomPad);
+    final count = days.length;
+    final stepX = size.width / count;
+
+    final points = <Offset>[];
+    for (var i = 0; i < count; i++) {
+      final day = days[i];
+      final x = stepX * i + stepX / 2;
+      final ratio = day.status == DailySpendingStatus.recorded
+          ? (day.totalPaise / maxPaise).clamp(0.0, 1.0)
+          : 0.0;
+      final y = topPad + usableHeight * (1 - ratio);
+      points.add(Offset(x, y));
+    }
+
+    final baselinePaint = Paint()
+      ..color = mutedColor
+      ..strokeWidth = 1;
+    canvas.drawLine(
+      Offset(stepX / 2, size.height - bottomPad),
+      Offset(size.width - stepX / 2, size.height - bottomPad),
+      baselinePaint,
+    );
+
+    if (points.length >= 2) {
+      final linePath = Path()..moveTo(points.first.dx, points.first.dy);
+      for (var i = 0; i < points.length - 1; i++) {
+        final p0 = points[i];
+        final p1 = points[i + 1];
+        final midX = (p0.dx + p1.dx) / 2;
+        linePath.cubicTo(midX, p0.dy, midX, p1.dy, p1.dx, p1.dy);
+      }
+
+      final areaPath = Path.from(linePath)
+        ..lineTo(points.last.dx, size.height - bottomPad)
+        ..lineTo(points.first.dx, size.height - bottomPad)
+        ..close();
+
+      final areaPaint = Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            lineColor.withValues(alpha: 0.28),
+            lineColor.withValues(alpha: 0.0),
+          ],
+        ).createShader(Rect.fromLTWH(0, 0, size.width, size.height));
+      canvas.drawPath(areaPath, areaPaint);
+
+      final strokePaint = Paint()
+        ..color = lineColor
+        ..strokeWidth = 2.5
+        ..style = PaintingStyle.stroke
+        ..strokeCap = StrokeCap.round;
+      canvas.drawPath(linePath, strokePaint);
+    }
+
+    for (var i = 0; i < count; i++) {
+      final day = days[i];
+      final pt = points[i];
+      final isSelected = day.date == selected;
+      final isRecorded = day.status == DailySpendingStatus.recorded;
+      if (isSelected) {
+        canvas.drawCircle(
+          pt,
+          8,
+          Paint()..color = lineColor.withValues(alpha: 0.2),
+        );
+      }
+      canvas.drawCircle(
+        pt,
+        isSelected ? 5 : 3.5,
+        Paint()..color = isRecorded || isSelected ? lineColor : mutedColor,
+      );
+      canvas.drawCircle(
+        pt,
+        isSelected ? 2.2 : 1.5,
+        Paint()..color = surfaceColor,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _WeeklyCurvePainter oldDelegate) =>
+      oldDelegate.days != days ||
+      oldDelegate.selected != selected ||
+      oldDelegate.maxPaise != maxPaise ||
+      oldDelegate.lineColor != lineColor;
+}
+
 IconData statusIcon(DailySpendingStatus status) => switch (status) {
-  DailySpendingStatus.recorded => Icons.bar_chart_rounded,
+  DailySpendingStatus.recorded => Icons.circle,
   DailySpendingStatus.confirmedZero => Icons.check_circle_outline_rounded,
   DailySpendingStatus.unrecorded => Icons.remove_rounded,
   DailySpendingStatus.future => Icons.circle_outlined,

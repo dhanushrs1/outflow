@@ -44,6 +44,13 @@ class OutflowNavigationBar extends StatelessWidget {
         color: colors.surface,
         border: Border(top: BorderSide(color: colors.outline)),
         borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+        boxShadow: [
+          BoxShadow(
+            color: colors.shadow.withValues(alpha: 0.05),
+            blurRadius: 16,
+            offset: const Offset(0, -4),
+          ),
+        ],
       ),
       child: SafeArea(
         top: false,
@@ -58,9 +65,44 @@ class OutflowNavigationBar extends StatelessWidget {
               final destination = _destinations[index];
               final selected = index == selectedIndex;
               final center = index == 2;
-              final foreground = center
-                  ? colors.onPrimary
-                  : selected
+              if (center) {
+                return Expanded(
+                  child: Center(
+                    heightFactor: 1,
+                    child: Semantics(
+                      selected: selected,
+                      button: true,
+                      onTap: () => onSelected(index),
+                      label: 'Add expense',
+                      child: ExcludeSemantics(
+                        child: Tooltip(
+                          message: 'Add expense',
+                          child: Material(
+                            color: colors.primary,
+                            shape: const CircleBorder(),
+                            elevation: 3,
+                            shadowColor: colors.primary.withValues(alpha: 0.35),
+                            child: InkWell(
+                              customBorder: const CircleBorder(),
+                              onTap: () => onSelected(index),
+                              child: SizedBox(
+                                width: AppSpacing.xxl,
+                                height: AppSpacing.xxl,
+                                child: Icon(
+                                  Icons.add_rounded,
+                                  color: colors.onPrimary,
+                                  size: 28,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                );
+              }
+              final foreground = selected
                   ? colors.primary
                   : colors.onSurfaceVariant;
               return Expanded(
@@ -68,23 +110,19 @@ class OutflowNavigationBar extends StatelessWidget {
                   selected: selected,
                   button: true,
                   onTap: () => onSelected(index),
-                  label: center ? 'Add expense' : destination.label,
+                  label: destination.label,
                   child: ExcludeSemantics(
                     child: Tooltip(
-                      message: center ? 'Add expense' : destination.label,
+                      message: destination.label,
                       child: Material(
-                        color: center
-                            ? colors.primary
-                            : selected
-                            ? colors.primaryContainer
-                            : Colors.transparent,
+                        color: Colors.transparent,
                         borderRadius: AppRadius.control,
                         child: InkWell(
                           borderRadius: AppRadius.control,
                           onTap: () => onSelected(index),
                           child: Padding(
                             padding: const EdgeInsets.symmetric(
-                              vertical: AppSpacing.sm,
+                              vertical: AppSpacing.xs,
                               horizontal: AppSpacing.xs,
                             ),
                             child: Column(
@@ -101,8 +139,13 @@ class OutflowNavigationBar extends StatelessWidget {
                                 Text(
                                   destination.label,
                                   textAlign: TextAlign.center,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
                                   style: theme.textTheme.labelSmall?.copyWith(
                                     color: foreground,
+                                    fontWeight: selected
+                                        ? FontWeight.w700
+                                        : FontWeight.w500,
                                   ),
                                 ),
                               ],

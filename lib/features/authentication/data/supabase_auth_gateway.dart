@@ -2,6 +2,7 @@ import 'package:google_sign_in/google_sign_in.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' hide UserIdentity;
 
 import '../domain/auth_gateway.dart';
+import 'auth_error_message.dart';
 
 class SupabaseAuthGateway implements AuthGateway {
   SupabaseAuthGateway(this.client, this.webClientId, this.sessionStorage);
@@ -22,12 +23,16 @@ class SupabaseAuthGateway implements AuthGateway {
     provider: user.appMetadata['provider'] as String?,
   );
   @override
-  Stream<UserIdentity?> get changes =>
-      client.auth.onAuthStateChange.map((event) {
+  Stream<UserIdentity?> get changes => client.auth.onAuthStateChange
+      .map((event) {
         final session = event.session;
-        return session == null || session.isExpired
-            ? null
-            : _identity(session.user);
+        return session == null ? null : _identity(session.user);
+      })
+      .handleError((Object error) {
+        if (error is AuthRetryableFetchException) {
+          throw const SessionRefreshUnavailable();
+        }
+        throw error;
       });
   @override
   Future<UserIdentity?> restore() async {
@@ -37,9 +42,15 @@ class SupabaseAuthGateway implements AuthGateway {
     try {
       final response = await client.auth.refreshSession();
       return response.user == null ? null : _identity(response.user!);
+    } on AuthRetryableFetchException {
+      // Keep the refresh token; the SDK retries when connectivity returns.
+      // This identity grants no access: every cloud request still requires auth/RLS.
+      return _identity(session.user);
     } on AuthException {
-      await client.auth.signOut(scope: SignOutScope.local);
-      return null;
+      // The SDK removes sessions rejected by the server. Do not erase credentials
+      // ourselves for an unknown service error.
+      if (client.auth.currentSession == null) return null;
+      rethrow;
     }
   }
 
@@ -52,7 +63,6 @@ class SupabaseAuthGateway implements AuthGateway {
           'Native Google Sign-In is not supported on this platform. Use the Android app.',
         );
       }
-      await GoogleSignIn.instance.signOut();
       final account = await GoogleSignIn.instance.authenticate();
       final token = account.authentication.idToken;
       if (token == null) {
@@ -81,10 +91,8 @@ class SupabaseAuthGateway implements AuthGateway {
       throw const AuthFailure(
         'Google Sign-In could not complete. Check your connection and OAuth client configuration.',
       );
-    } on AuthException {
-      throw const AuthFailure(
-        'Supabase could not verify Google sign-in. Check the Google provider client IDs and try again.',
-      );
+    } on AuthException catch (error) {
+      throw AuthFailure(authErrorMessage(error));
     }
   }
 

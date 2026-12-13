@@ -108,6 +108,7 @@ Future<ProviderContainer> openProfile(
 Finder row(String label) => find.widgetWithText(SettingsRow, label);
 Future<void> tapRow(WidgetTester tester, String label) async {
   await tester.ensureVisible(row(label));
+  await tester.pumpAndSettle();
   await tester.tap(row(label));
   await tester.pumpAndSettle();
 }

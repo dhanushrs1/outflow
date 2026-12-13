@@ -1,0 +1,22 @@
+<svg width="160" height="88" viewBox="0 0 160 88" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="moonGrad" x1="110" y1="12" x2="136" y2="42" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F7C59F"/>
+      <stop offset="100%" stop-color="#E88B6E"/>
+    </linearGradient>
+    <linearGradient id="nightBack" x1="0" y1="44" x2="160" y2="88" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#35315E"/>
+      <stop offset="100%" stop-color="#694B63"/>
+    </linearGradient>
+    <linearGradient id="nightFront" x1="20" y1="58" x2="160" y2="88" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#221F42"/>
+      <stop offset="100%" stop-color="#453A6E"/>
+    </linearGradient>
+  </defs>
+  <circle cx="32" cy="24" r="1.5" fill="#F5D0B5" fill-opacity="0.8"/>
+  <circle cx="66" cy="16" r="2" fill="#F5D0B5" fill-opacity="0.7"/>
+  <circle cx="88" cy="30" r="1.5" fill="#F5D0B5" fill-opacity="0.6"/>
+  <path d="M126 14C117 16 112 24 114 33C116 40 123 45 131 44C124 41 121 34 123 26C124 21 128 17 132 15C130 14 128 14 126 14Z" fill="url(#moonGrad)"/>
+  <path d="M0 68C34 50 66 64 98 48C124 35 142 46 160 40V88H0V68Z" fill="url(#nightBack)"/>
+  <path d="M0 78C40 66 76 76 112 62C134 54 148 60 160 56V88H0V78Z" fill="url(#nightFront)"/>
+</svg>

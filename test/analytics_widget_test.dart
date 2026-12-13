@@ -37,10 +37,12 @@ void main() {
       expect(find.byType(SpendingTrend), findsOneWidget);
       expect(find.byType(CategoryBreakdown), findsOneWidget);
       await tester.ensureVisible(find.text('Food & Dining').last);
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Food & Dining').last);
       await tester.pumpAndSettle();
       expect(find.textContaining('Food & Dining:'), findsOneWidget);
       await tester.ensureVisible(find.text('Recording consistency'));
+      await tester.pumpAndSettle();
       await tester.pumpAndSettle();
       expect(find.textContaining('coverage'), findsWidgets);
       expect(tester.takeException(), isNull);

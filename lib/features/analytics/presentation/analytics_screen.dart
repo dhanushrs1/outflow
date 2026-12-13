@@ -25,14 +25,14 @@ class AnalyticsScreen extends ConsumerWidget {
     return ScreenContainer(
       title: 'Analytics',
       description: ref.watch(appConfigProvider).preview
-          ? 'Understand your recorded spending.\nIn-memory demo · Sample and manually entered records.'
-          : 'Understand your recorded spending.',
+          ? 'In-memory demo · Sample and manually entered records.'
+          : null,
       onRefresh: () => ref.read(expenseLedgerProvider.notifier).refresh(),
       children: [
         state.when(
           loading: () => const LoadingState(),
           error: (error, stack) => ErrorState(
-            message: 'Could not reach your expenses. Check your internet connection and try again.',
+            message: 'Please check your internet connection and try again.',
             onRetry: () => ref.invalidate(expenseLedgerProvider),
           ),
           data: (report) => Column(
@@ -47,21 +47,22 @@ class AnalyticsScreen extends ConsumerWidget {
                     .read(analyticsQueryProvider.notifier)
                     .select(period, range),
               ),
-              const SizedBox(height: AppSpacing.xl),
+              const SizedBox(height: AppSpacing.lg),
               AnalyticsOverview(stats: report.stats),
-              const SizedBox(height: AppSpacing.xl),
+              const SizedBox(height: AppSpacing.lg),
               if (report.stats.expenses.isEmpty) ...[
-                const EmptyState(
+                EmptyState(
                   icon: Icons.insights_outlined,
+                  svgAsset: 'assets/svg/empty_no_records.svg',
                   title: 'No spending to analyze',
                   message: 'Record an expense or choose another period. Confirmed zero days still count toward recording coverage.',
+                  action: PrimaryButton(
+                    label: 'Add Expense',
+                    icon: Icons.add_rounded,
+                    onPressed: () => context.go('/add-expense'),
+                  ),
                 ),
-                const SizedBox(height: AppSpacing.md),
-                PrimaryButton(
-                  label: 'Add expense',
-                  onPressed: () => context.go('/add-expense'),
-                ),
-                const SizedBox(height: AppSpacing.xl),
+                const SizedBox(height: AppSpacing.lg),
               ],
               SpendingTrend(report: report),
               const SizedBox(height: AppSpacing.xl),

@@ -19,11 +19,11 @@ abstract final class AppTheme {
           onPrimary: dark ? AppColors.darkBackground : Colors.white,
           secondary: dark ? AppColors.darkAccent : AppColors.lightAccent,
           primaryContainer: dark
-              ? const Color(0xFF30284F)
-              : const Color(0xFFEDE9FE),
+              ? const Color(0xFF39262B)
+              : const Color(0xFFFDECE7),
           onPrimaryContainer: dark
-              ? const Color(0xFFE5DEFF)
-              : const Color(0xFF3C2C80),
+              ? const Color(0xFFFFD5C8)
+              : const Color(0xFF9E3A22),
           surface: dark ? AppColors.darkSurface : AppColors.lightSurface,
           onSurface: text,
           onSurfaceVariant: dark

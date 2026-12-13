@@ -1,4 +1,4 @@
-﻿param(
+param(
     [ValidateSet('android-arm64', 'android-arm', 'android-x64')]
     [string]$TargetPlatform = 'android-arm64'
 )
@@ -13,9 +13,13 @@ if (-not (Test-Path -LiteralPath $signingFile -PathType Leaf)) {
 if (-not (Test-Path -LiteralPath $configFile -PathType Leaf)) {
     throw 'Create config/production.json with the three public client values. See docs/RELEASE_GUIDE.md.'
 }
+$versionLine = Get-Content -LiteralPath (Join-Path $projectRoot 'pubspec.yaml') | Where-Object { $_ -match '^version:\s+' } | Select-Object -First 1
+$releaseVersion = ($versionLine -replace '^version:\s+', '').Trim()
+if ($releaseVersion -notmatch '^\d+\.\d+\.\d+\+\d+$') { throw 'Invalid release version in pubspec.yaml.' }
+$symbolDirectory = "artifacts/symbols/$releaseVersion"
 Push-Location $projectRoot
 try {
-    & flutter build apk --release --split-per-abi "--target-platform=$TargetPlatform" --dart-define-from-file=config/production.json --split-debug-info=artifacts/symbols
+    & flutter build apk --release --split-per-abi "--target-platform=$TargetPlatform" --dart-define-from-file=config/production.json "--split-debug-info=$symbolDirectory"
     if ($LASTEXITCODE -ne 0) { throw 'Compact release build failed. Review the Flutter error above.' }
     $abi = switch ($TargetPlatform) {
         'android-arm64' { 'arm64-v8a' }
@@ -26,7 +30,7 @@ try {
     if (-not (Test-Path -LiteralPath $apkPath -PathType Leaf)) { throw 'Expected APK was not generated.' }
     $apkFile = Get-Item -LiteralPath $apkPath
     Write-Output ("APK: {0} ({1:N1} MiB)" -f $apkFile.FullName, ($apkFile.Length / 1MB))
-    Write-Output 'Archive artifacts/symbols with this release before making another build.'
+    Write-Output "Release symbols: $symbolDirectory"
 } finally {
     Pop-Location
 }
